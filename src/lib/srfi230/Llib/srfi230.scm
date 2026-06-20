@@ -69,41 +69,41 @@ Copyright 2026, Joseph Donaldson
    (java
       (class atomic-flag*
          (constructor create ())
-         (method test-and-set::bool (::atomic-flag*) "testAndSet")
-         (method flag-clear::void (::atomic-flag*) "clear")
+         (method test-and-set::bool (::atomic-flag* ::int) "testAndSet")
+         (method flag-clear::void (::atomic-flag* ::int) "clear")
          (method static flag?::bool (::obj) "isInstance")
          "bigloo.lib.srfi230.AtomicFlag")
       (class atomic-box*
          (constructor create (::obj))
-         (method box-ref::obj (::atomic-box*) "ref")
-         (method box-set::void (::atomic-box* ::obj) "set")
-         (method box-swap::obj (::atomic-box* ::obj) "swap")
-         (method box-cas::obj (::atomic-box* ::obj ::obj) "compareAndSwap")
+         (method box-ref::obj (::atomic-box* ::int) "ref")
+         (method box-set::void (::atomic-box* ::obj ::int) "set")
+         (method box-swap::obj (::atomic-box* ::obj ::int) "swap")
+         (method box-cas::obj (::atomic-box* ::obj ::obj ::int) "compareAndSwap")
          (method static box?::bool (::obj) "isInstance")
          "bigloo.lib.srfi230.AtomicBox")
       (class atomic-fxbox*
          (constructor create (::long))
-         (method fxbox-ref::long (::atomic-fxbox*) "ref")
-         (method fxbox-set::void (::atomic-fxbox* ::long) "set")
-         (method fxbox-swap::long (::atomic-fxbox* ::long) "swap")
-         (method fxbox-cas::long (::atomic-fxbox* ::long ::long) "compareAndSwap")
-         (method fxbox-add::long (::atomic-fxbox* ::long) "addFetch")
-         (method fxbox-sub::long (::atomic-fxbox* ::long) "subFetch")
-         (method fxbox-and::long (::atomic-fxbox* ::long) "andFetch")
-         (method fxbox-ior::long (::atomic-fxbox* ::long) "iorFetch")
-         (method fxbox-xor::long (::atomic-fxbox* ::long) "xorFetch")
+         (method fxbox-ref::long (::atomic-fxbox* ::int) "ref")
+         (method fxbox-set::void (::atomic-fxbox* ::long ::int) "set")
+         (method fxbox-swap::long (::atomic-fxbox* ::long ::int) "swap")
+         (method fxbox-cas::long (::atomic-fxbox* ::long ::long ::int) "compareAndSwap")
+         (method fxbox-add::long (::atomic-fxbox* ::long ::int) "addFetch")
+         (method fxbox-sub::long (::atomic-fxbox* ::long ::int) "subFetch")
+         (method fxbox-and::long (::atomic-fxbox* ::long ::int) "andFetch")
+         (method fxbox-ior::long (::atomic-fxbox* ::long ::int) "iorFetch")
+         (method fxbox-xor::long (::atomic-fxbox* ::long ::int) "xorFetch")
          (method static fxbox?::bool (::obj) "isInstance")
          "bigloo.lib.srfi230.AtomicFxbox")
       (class atomic-pair*
          (constructor create (::obj ::obj))
-         (method pair-ref::obj (::atomic-pair*) "ref")
-         (method pair-set::void (::atomic-pair* ::obj ::obj) "set")
-         (method pair-swap::obj (::atomic-pair* ::obj ::obj) "swap")
-         (method pair-cas::obj (::atomic-pair* ::obj ::obj ::obj ::obj) "compareAndSwap")
+         (method pair-ref::obj (::atomic-pair* ::int) "ref")
+         (method pair-set::void (::atomic-pair* ::obj ::obj ::int) "set")
+         (method pair-swap::obj (::atomic-pair* ::obj ::obj ::int) "swap")
+         (method pair-cas::obj (::atomic-pair* ::obj ::obj ::obj ::obj ::int) "compareAndSwap")
          (method static apair?::bool (::obj) "isInstance")
          "bigloo.lib.srfi230.AtomicPair")
       (class $atomic-ops
-         (method static do-fence::void () "fence")
+         (method static do-fence::void (::int) "fence")
          "bigloo.lib.srfi230.Atomic"))
 
    (export
@@ -182,12 +182,12 @@ Copyright 2026, Joseph Donaldson
 (define-inline (atomic-flag-test-and-set! flag::atomic-flag* #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-flag-test-and-set! flag (memory-order->int mo)))
-      (bigloo-jvm (atomic-flag*-test-and-set flag))))
+      (bigloo-jvm (atomic-flag*-test-and-set flag (memory-order->int mo)))))
 
 (define-inline (atomic-flag-clear! flag::atomic-flag* #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-flag-clear! flag (memory-order->int mo)))
-      (bigloo-jvm (atomic-flag*-flag-clear flag))))
+      (bigloo-jvm (atomic-flag*-flag-clear flag (memory-order->int mo)))))
 
 
 (define (make-atomic-box val)
@@ -203,22 +203,22 @@ Copyright 2026, Joseph Donaldson
 (define-inline (atomic-box-ref box::atomic-box* #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-box-ref box (memory-order->int mo)))
-      (bigloo-jvm (atomic-box*-box-ref box))))
+      (bigloo-jvm (atomic-box*-box-ref box (memory-order->int mo)))))
 
 (define-inline (atomic-box-set! box::atomic-box* val #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-box-set! box val (memory-order->int mo)))
-      (bigloo-jvm (atomic-box*-box-set box val))))
+      (bigloo-jvm (atomic-box*-box-set box val (memory-order->int mo)))))
 
 (define-inline (atomic-box-swap! box::atomic-box* val #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-box-swap! box val (memory-order->int mo)))
-      (bigloo-jvm (atomic-box*-box-swap box val))))
+      (bigloo-jvm (atomic-box*-box-swap box val (memory-order->int mo)))))
 
 (define-inline (atomic-box-compare-and-swap! box::atomic-box* expected desired #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-box-compare-and-swap! box expected desired (memory-order->int mo)))
-      (bigloo-jvm (atomic-box*-box-cas box expected desired))))
+      (bigloo-jvm (atomic-box*-box-cas box expected desired (memory-order->int mo)))))
 
 
 (define (make-atomic-fxbox val::long)
@@ -234,47 +234,47 @@ Copyright 2026, Joseph Donaldson
 (define-inline (atomic-fxbox-ref fxbox::atomic-fxbox* #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-ref fxbox (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-ref fxbox))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-ref fxbox (memory-order->int mo)))))
 
 (define-inline (atomic-fxbox-set! fxbox::atomic-fxbox* val::long #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-set! fxbox val (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-set fxbox val))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-set fxbox val (memory-order->int mo)))))
 
 (define-inline (atomic-fxbox-swap! fxbox::atomic-fxbox* val::long #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-swap! fxbox val (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-swap fxbox val))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-swap fxbox val (memory-order->int mo)))))
 
 (define-inline (atomic-fxbox-compare-and-swap! fxbox::atomic-fxbox* expected::long desired::long #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-compare-and-swap! fxbox expected desired (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-cas fxbox expected desired))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-cas fxbox expected desired (memory-order->int mo)))))
 
 (define-inline (atomic-fxbox+/fetch! fxbox::atomic-fxbox* val::long #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-add-fetch! fxbox val (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-add fxbox val))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-add fxbox val (memory-order->int mo)))))
 
 (define-inline (atomic-fxbox-/fetch! fxbox::atomic-fxbox* val::long #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-sub-fetch! fxbox val (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-sub fxbox val))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-sub fxbox val (memory-order->int mo)))))
 
 (define-inline (atomic-fxbox-and/fetch! fxbox::atomic-fxbox* val::long #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-and-fetch! fxbox val (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-and fxbox val))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-and fxbox val (memory-order->int mo)))))
 
 (define-inline (atomic-fxbox-ior/fetch! fxbox::atomic-fxbox* val::long #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-ior-fetch! fxbox val (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-ior fxbox val))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-ior fxbox val (memory-order->int mo)))))
 
 (define-inline (atomic-fxbox-xor/fetch! fxbox::atomic-fxbox* val::long #!optional (mo 'sequentially-consistent))
    (cond-expand
       (bigloo-c ($srfi230-atomic-fxbox-xor-fetch! fxbox val (memory-order->int mo)))
-      (bigloo-jvm (atomic-fxbox*-fxbox-xor fxbox val))))
+      (bigloo-jvm (atomic-fxbox*-fxbox-xor fxbox val (memory-order->int mo)))))
 
 
 (define (make-atomic-pair v1 v2)
@@ -291,29 +291,29 @@ Copyright 2026, Joseph Donaldson
    (let ((order (memory-order->int mo)))
       (cond-expand
          (bigloo-c ($srfi230-atomic-pair-ref ap order))
-         (bigloo-jvm (atomic-pair*-pair-ref ap)))))
+         (bigloo-jvm (atomic-pair*-pair-ref ap order)))))
 
 (define (atomic-pair-set! ap::atomic-pair* v1 v2 #!optional (mo 'sequentially-consistent))
    (let ((order (memory-order->int mo)))
       (cond-expand
          (bigloo-c ($srfi230-atomic-pair-set! ap v1 v2 order))
-         (bigloo-jvm (atomic-pair*-pair-set ap v1 v2)))))
+         (bigloo-jvm (atomic-pair*-pair-set ap v1 v2 order)))))
 
 (define (atomic-pair-swap! ap::atomic-pair* v1 v2 #!optional (mo 'sequentially-consistent))
    (let ((order (memory-order->int mo)))
       (cond-expand
          (bigloo-c ($srfi230-atomic-pair-swap! ap v1 v2 order))
-         (bigloo-jvm (atomic-pair*-pair-swap ap v1 v2)))))
+         (bigloo-jvm (atomic-pair*-pair-swap ap v1 v2 order)))))
 
 (define (atomic-pair-compare-and-swap! ap::atomic-pair* exp1 exp2 des1 des2 #!optional (mo 'sequentially-consistent))
    (let ((order (memory-order->int mo)))
       (cond-expand
          (bigloo-c ($srfi230-atomic-pair-cas! ap exp1 exp2 des1 des2 order))
-         (bigloo-jvm (atomic-pair*-pair-cas ap exp1 exp2 des1 des2)))))
+         (bigloo-jvm (atomic-pair*-pair-cas ap exp1 exp2 des1 des2 order)))))
 
 
 (define (atomic-fence #!optional (mo 'sequentially-consistent))
    (let ((order (memory-order->int mo)))
       (cond-expand
          (bigloo-c ($srfi230-atomic-fence order))
-         (bigloo-jvm ($atomic-ops-do-fence)))))
+         (bigloo-jvm ($atomic-ops-do-fence order)))))

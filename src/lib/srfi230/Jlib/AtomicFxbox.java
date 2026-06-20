@@ -1,40 +1,57 @@
 package bigloo.lib.srfi230;
 
-import java.util.concurrent.atomic.AtomicInteger;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import static bigloo.lib.srfi230.Atomic.RELAXED;
+import static bigloo.lib.srfi230.Atomic.ACQUIRE;
+import static bigloo.lib.srfi230.Atomic.RELEASE;;
 
 public class AtomicFxbox {
-    private final AtomicInteger val;
+    private volatile int val;
+    private static final VarHandle VH;
 
-    public AtomicFxbox(int initial) { val = new AtomicInteger(initial); }
-
-    public int ref() { return val.get(); }
-    public void set(int v) { val.set(v); }
-    public int swap(int v) { return val.getAndSet(v); }
-
-    public int compareAndSwap(int expected, int desired) {
-        return val.compareAndExchange(expected, desired);
+    static {
+        try {
+            VH = MethodHandles.lookup().findVarHandle(AtomicFxbox.class, "val", int.class);
+        } catch (Exception e) { throw new ExceptionInInitializerError(e); }
     }
 
-    public int addFetch(int v) { return val.getAndAdd(v); }
-    public int subFetch(int v) { return val.getAndAdd(-v); }
+    public AtomicFxbox(int initial) { val = initial; }
 
-    public int andFetch(int v) {
-        int prev;
-        do { prev = val.get(); } while (!val.compareAndSet(prev, prev & v));
-        return prev;
+    public int ref(int order) {
+        return (int) switch (order) {
+            case RELAXED -> VH.getOpaque(this);
+            case ACQUIRE -> VH.getAcquire(this);
+            default -> VH.getVolatile(this);
+        };
     }
 
-    public int iorFetch(int v) {
-        int prev;
-        do { prev = val.get(); } while (!val.compareAndSet(prev, prev | v));
-        return prev;
+    public void set(int v, int order) {
+        switch (order) {
+            case RELAXED -> VH.setOpaque(this, v);
+            case RELEASE -> VH.setRelease(this, v);
+            default -> VH.setVolatile(this, v);
+        }
     }
 
-    public int xorFetch(int v) {
-        int prev;
-        do { prev = val.get(); } while (!val.compareAndSet(prev, prev ^ v));
-        return prev;
+    public int swap(int v, int order) {
+        return (int) VH.getAndSet(this, v);
     }
+
+    public int compareAndSwap(int expected, int desired, int order) {
+        return (int) switch (order) {
+            case ACQUIRE -> VH.compareAndExchangeAcquire(this, expected, desired);
+            case RELEASE -> VH.compareAndExchangeRelease(this, expected, desired);
+            default -> VH.compareAndExchange(this, expected, desired);
+        };
+    }
+
+    public int addFetch(int v, int order) { return (int) VH.getAndAdd(this, v); }
+    public int subFetch(int v, int order) { return (int) VH.getAndAdd(this, -v); }
+
+    public int andFetch(int v, int order) { return (int) VH.getAndBitwiseAnd(this, v); }
+    public int iorFetch(int v, int order) { return (int) VH.getAndBitwiseOr(this, v); }
+    public int xorFetch(int v, int order) { return (int) VH.getAndBitwiseXor(this, v); }
 
     public static boolean isInstance(Object obj) {
         return obj instanceof AtomicFxbox;
