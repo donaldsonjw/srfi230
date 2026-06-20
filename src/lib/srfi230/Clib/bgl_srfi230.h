@@ -20,7 +20,14 @@ typedef struct { long val; } bgl_srfi230_atomic_fxbox_t;
 typedef union {
    struct { obj_t car; obj_t cdr; } pair;
    __int128 whole;
-} __attribute__((aligned(16))) bgl_srfi230_atomic_pair_t;
+} __attribute__((aligned(16))) bgl_srfi230_atomic_pair_data_t;
+
+/* Wrapper struct ensures GC_MALLOC returns a block whose layout
+   places 'data' at a 16-byte aligned offset (required by cmpxchg16b).
+   sizeof includes the alignment padding, so no manual alignment needed. */
+typedef struct {
+   bgl_srfi230_atomic_pair_data_t data __attribute__((aligned(16)));
+} bgl_srfi230_atomic_pair_t;
 #else
 typedef struct {
    obj_t car;

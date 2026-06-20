@@ -25,23 +25,23 @@ BGL_RUNTIME_DEF bgl_srfi230_atomic_fxbox_t *bgl_srfi230_make_atomic_fxbox(long i
 
 BGL_RUNTIME_DEF bgl_srfi230_atomic_pair_t *bgl_srfi230_make_atomic_pair(obj_t car, obj_t cdr) {
    bgl_srfi230_atomic_pair_t *p = SRFI230_ALLOC(bgl_srfi230_atomic_pair_t);
-   p->pair.car = car;
-   p->pair.cdr = cdr;
+   p->data.pair.car = car;
+   p->data.pair.cdr = cdr;
    return p;
 }
 
 BGL_RUNTIME_DEF void bgl_srfi230_atomic_pair_set(bgl_srfi230_atomic_pair_t *pair, obj_t car, obj_t cdr, int order) {
-   bgl_srfi230_atomic_pair_t tmp;
+   bgl_srfi230_atomic_pair_data_t tmp;
    tmp.pair.car = car;
    tmp.pair.cdr = cdr;
-   __atomic_store(&pair->whole, &tmp.whole, BGL_SRFI230_ORDER(order));
+   __atomic_store(&pair->data.whole, &tmp.whole, BGL_SRFI230_ORDER(order));
 }
 
 BGL_RUNTIME_DEF obj_t bgl_srfi230_atomic_pair_ref(bgl_srfi230_atomic_pair_t *pair, int order) {
    obj_t env = BGL_CURRENT_DYNAMIC_ENV();
    __int128 v;
-   __atomic_load(&pair->whole, &v, BGL_SRFI230_ORDER(order));
-   bgl_srfi230_atomic_pair_t tmp;
+   __atomic_load(&pair->data.whole, &v, BGL_SRFI230_ORDER(order));
+   bgl_srfi230_atomic_pair_data_t tmp;
    tmp.whole = v;
    BGL_ENV_MVALUES_NUMBER_SET(env, 2);
    BGL_ENV_MVALUES_VAL_SET(env, 1, tmp.pair.cdr);
@@ -50,10 +50,10 @@ BGL_RUNTIME_DEF obj_t bgl_srfi230_atomic_pair_ref(bgl_srfi230_atomic_pair_t *pai
 
 BGL_RUNTIME_DEF obj_t bgl_srfi230_atomic_pair_swap(bgl_srfi230_atomic_pair_t *pair, obj_t car, obj_t cdr, int order) {
    obj_t env = BGL_CURRENT_DYNAMIC_ENV();
-   bgl_srfi230_atomic_pair_t new_val, old_val;
+   bgl_srfi230_atomic_pair_data_t new_val, old_val;
    new_val.pair.car = car;
    new_val.pair.cdr = cdr;
-   __atomic_exchange(&pair->whole, &new_val.whole, &old_val.whole, BGL_SRFI230_ORDER(order));
+   __atomic_exchange(&pair->data.whole, &new_val.whole, &old_val.whole, BGL_SRFI230_ORDER(order));
    BGL_ENV_MVALUES_NUMBER_SET(env, 2);
    BGL_ENV_MVALUES_VAL_SET(env, 1, old_val.pair.cdr);
    return old_val.pair.car;
@@ -61,13 +61,13 @@ BGL_RUNTIME_DEF obj_t bgl_srfi230_atomic_pair_swap(bgl_srfi230_atomic_pair_t *pa
 
 BGL_RUNTIME_DEF obj_t bgl_srfi230_atomic_pair_cas(bgl_srfi230_atomic_pair_t *pair, obj_t exp_car, obj_t exp_cdr, obj_t des_car, obj_t des_cdr, int order) {
    obj_t env = BGL_CURRENT_DYNAMIC_ENV();
-   bgl_srfi230_atomic_pair_t exp, des;
+   bgl_srfi230_atomic_pair_data_t exp, des;
    exp.pair.car = exp_car;
    exp.pair.cdr = exp_cdr;
    des.pair.car = des_car;
    des.pair.cdr = des_cdr;
    int mo = BGL_SRFI230_ORDER(order);
-   __atomic_compare_exchange(&pair->whole, &exp.whole, &des.whole, 0, mo, mo);
+   __atomic_compare_exchange(&pair->data.whole, &exp.whole, &des.whole, 0, mo, mo);
    BGL_ENV_MVALUES_NUMBER_SET(env, 2);
    BGL_ENV_MVALUES_VAL_SET(env, 1, exp.pair.cdr);
    return exp.pair.car;
