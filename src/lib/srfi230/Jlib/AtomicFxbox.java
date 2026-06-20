@@ -1,37 +1,37 @@
 package bigloo.lib.srfi230;
 
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class AtomicFxbox {
-    private final AtomicLong val;
+    private final AtomicInteger val;
 
-    public AtomicFxbox(long initial) { val = new AtomicLong(initial); }
+    public AtomicFxbox(int initial) { val = new AtomicInteger(initial); }
 
-    public long ref() { return val.get(); }
-    public void set(long v) { val.set(v); }
-    public long swap(long v) { return val.getAndSet(v); }
+    public int ref() { return val.get(); }
+    public void set(int v) { val.set(v); }
+    public int swap(int v) { return val.getAndSet(v); }
 
-    public long compareAndSwap(long expected, long desired) {
+    public int compareAndSwap(int expected, int desired) {
         return val.compareAndExchange(expected, desired);
     }
 
-    public long addFetch(long v) { return val.getAndAdd(v); }
-    public long subFetch(long v) { return val.getAndAdd(-v); }
+    public int addFetch(int v) { return val.getAndAdd(v); }
+    public int subFetch(int v) { return val.getAndAdd(-v); }
 
-    public long andFetch(long v) {
-        long prev;
+    public int andFetch(int v) {
+        int prev;
         do { prev = val.get(); } while (!val.compareAndSet(prev, prev & v));
         return prev;
     }
 
-    public long iorFetch(long v) {
-        long prev;
+    public int iorFetch(int v) {
+        int prev;
         do { prev = val.get(); } while (!val.compareAndSet(prev, prev | v));
         return prev;
     }
 
-    public long xorFetch(long v) {
-        long prev;
+    public int xorFetch(int v) {
+        int prev;
         do { prev = val.get(); } while (!val.compareAndSet(prev, prev ^ v));
         return prev;
     }

@@ -10,6 +10,8 @@
 (define-test-suite srfi230-tests)
 
 (define (main args)
+   (let ((b (make-atomic-fxbox 0)))
+         (assert-true (atomic-fxbox? b)))
    (suite-add-subsuite! srfi230-tests atomic-flag-tests)
    (suite-add-subsuite! srfi230-tests atomic-box-tests)
    (suite-add-subsuite! srfi230-tests atomic-fxbox-tests)
