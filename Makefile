@@ -637,6 +637,9 @@ install: all
 	  	$(INSTALL) $$file $(INSTALL_LIB_DIR)/`basename $$file`; \
 	    done; \
 	fi;
+	@for file in $(SRC_LIB_DIR)/srfi230/Clib/*.h; do \
+	    $(INSTALL) $$file $(INSTALL_LIB_DIR)/`basename $$file`; \
+	done;
 
 uninstall:
 	@echo "uninstalling..."
@@ -650,6 +653,9 @@ uninstall:
 	  	$(RM) $(INSTALL_LIB_DIR)/`basename $$file`; \
 	   done; \
         fi;
+	@for file in $(SRC_LIB_DIR)/srfi230/Clib/*.h; do \
+	    $(RM) $(INSTALL_LIB_DIR)/`basename $$file`; \
+	done;
 
 distclean: clean
 	@$(RM) Makefile.config
