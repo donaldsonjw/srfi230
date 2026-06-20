@@ -4,11 +4,18 @@
 The srfi230 library is a native implementation of [[https://srfi.schemers.org/srfi-230/srfi-230.html][SRFI 230]] for Bigloo
 Scheme.
 
-Both the Bigloo native and jvm backends are supported. The native backend
-uses GCC/Clang =__atomic= intrinsics for lock-free operations. On x86_64,
-atomic pairs use 128-bit compare-and-swap (=cmpxchg16b=) for lock-free
-double-width CAS. Other architectures fall back to a spinlock for pair
-operations. The jvm backend uses =java.util.concurrent.atomic=.
+Both the Bigloo native and jvm backends are supported. All memory orders
+defined by the specification (=relaxed=, =acquire=, =release=,
+=acquire-release=, =sequentially-consistent=) are supported on both backends.
+
+The native backend uses GCC/Clang =__atomic= intrinsics for lock-free
+operations, inlined directly at call sites for zero function call overhead.
+On x86_64, atomic pairs use 128-bit compare-and-swap (=cmpxchg16b=) for
+lock-free double-width CAS. Other architectures fall back to a spinlock for
+pair operations.
+
+The jvm backend uses =java.lang.invoke.VarHandle= (Java 9+) for
+fine-grained memory order control on all operations.
 
 The library requires the pthread library provided with Bigloo and
 [[https://github.com/donaldsonjw/btest][btest]] for running the tests.
@@ -23,6 +30,9 @@ To build, execute:
 where =<installation path prefix>= is the desired installation path
 prefix (e.g, =/usr/local=). You usually want the path prefix to match
 that used by Bigloo itself.
+
+The configure script verifies that the C compiler supports =__atomic=
+builtins and detects x86_64 for 128-bit CAS support.
 
 ** Installation
 To install the library, execute:
