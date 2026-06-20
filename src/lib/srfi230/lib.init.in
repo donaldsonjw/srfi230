@@ -1,0 +1,19 @@
+#|
+srfi230
+
+Copyright 2026, Joseph Donaldson
+
+|#
+
+(declare-library! 'srfi230 
+   :version "@VERSION@"
+   :srfi '(srfi230)
+   :basename "srfi230"
+   :module-eval 'srfi230_make_lib)
+
+(cond-expand
+  (bigloo-compile
+   (set! *additional-include-foreign*
+      (cons "bgl_srfi230.h" *additional-include-foreign*))
+   (set! *cc-options* (cons "@CX16FLAG@" *cc-options*))
+   (set! *ld-post-options* (cons "-lpthread" *ld-post-options*))))

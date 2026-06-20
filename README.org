@@ -1,0 +1,44 @@
+* SRFI-230: Atomic Operations
+
+** Description
+The srfi230 library is a native implementation of [[https://srfi.schemers.org/srfi-230/srfi-230.html][SRFI 230]] for Bigloo
+Scheme.
+
+Both the Bigloo native and jvm backends are supported. The native backend
+uses GCC/Clang =__atomic= intrinsics for lock-free operations. On x86_64,
+atomic pairs use 128-bit compare-and-swap (=cmpxchg16b=) for lock-free
+double-width CAS. Other architectures fall back to a spinlock for pair
+operations. The jvm backend uses =java.util.concurrent.atomic=.
+
+The library requires the pthread library provided with Bigloo and
+[[https://github.com/donaldsonjw/btest][btest]] for running the tests.
+
+** Building
+To build, execute:
+
+#+begin_src shell
+  ./configure --prefix=<installation path prefix>; make
+#+end_src
+
+where =<installation path prefix>= is the desired installation path
+prefix (e.g, =/usr/local=). You usually want the path prefix to match
+that used by Bigloo itself.
+
+** Installation
+To install the library, execute:
+
+#+begin_src shell
+  make install
+#+end_src
+
+** Tests
+To run the tests execute:
+
+#+begin_src shell
+  make test
+#+end_src
+
+** Documentation
+
+All SRFI 230 procedures are supported. Full documentation can be found in
+the [[https://srfi.schemers.org/srfi-230/srfi-230.html][SRFI 230 document]].
